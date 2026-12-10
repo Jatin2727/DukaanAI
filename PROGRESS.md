@@ -13,7 +13,7 @@ _Last updated: 2026-12-10_
 - [x] Mobile app (Expo SDK 58): welcome/onboarding, login, 2-step registration, demo mode, 5 tabs, dashboard with charts & AI insights, assistant chat, inventory with filters + product form with photo, AI Studio, documents/RAG, agent with approvals, new sale, expenses, business profile, server connection, help, privacy, light/dark/system theme
 - [x] Branded icon, adaptive icon, splash
 - [x] Backend tests: 27 passed, 1 skipped (live Gemini needs a key)
-- [x] Mobile: `tsc --noEmit` clean, `expo-doctor` 20/20, Android bundle export succeeds, every screen manually exercised on the web build against the live backend
+- [x] Mobile: `tsc --noEmit` clean, `expo lint` clean, `expo-doctor` 20/20, Android bundle export succeeds, every screen manually exercised on the web build against the live backend
 - [x] EAS project created and preview APK build queued
 
 ## Pending / needs credentials
@@ -29,4 +29,3 @@ _Last updated: 2026-12-10_
 - [ ] OCR for scanned invoices
 - [ ] Atlas Vector Search + Mongo aggregation pipelines for scale
 - [ ] Refresh tokens, account deletion endpoint, audit log
-- [ ] ESLint setup for the mobile app

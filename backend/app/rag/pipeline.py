@@ -6,6 +6,7 @@ The cache is invalidated whenever that business uploads or deletes a document, w
 index in sync with the database and makes cross-tenant retrieval impossible by construction.
 """
 import logging
+import re
 from typing import Optional
 
 import faiss
@@ -110,7 +111,7 @@ RAG_SYSTEM = """You are DukaanAI's document assistant for a small business.
 Answer ONLY from the provided document excerpts. Each excerpt is labelled [S1], [S2]... with its document name and location.
 Rules:
 - Cite sources inline like [S1] for every fact you use.
-- If the excerpts do not contain the answer, say clearly that the uploaded documents do not contain this information. Do not guess.
+- If the excerpts do not contain the answer, reply with exactly NOT_IN_DOCUMENTS and nothing else. Do not guess.
 - Keep answers concise and use the business's currency when amounts are present."""
 
 
@@ -124,12 +125,16 @@ async def answer_question(business_id: str, question: str, document_ids: Optiona
     result = await get_llm().generate(system=RAG_SYSTEM, messages=[{
         "role": "user", "text": f"Document excerpts:\n{context}\n\nQuestion: {question}"}], temperature=0.1)
     await record_usage(business_id, "rag_query", result)
+    text = (result.text or "").strip()
+    if not text or "NOT_IN_DOCUMENTS" in text:
+        return {"answer": "Your uploaded documents don't contain information about this.", "sources": [], "grounded": False}
+    cited = {int(n) for n in re.findall(r"\[S(\d+)\]", text)}
     return {
-        "answer": result.text,
+        "answer": text,
         "grounded": True,
         "sources": [{"label": f"S{i + 1}", "document_id": h["document_id"], "document_name": h["document_name"],
                      "reference": h["ref"], "score": h["score"], "excerpt": h["text"][:300]}
-                    for i, h in enumerate(hits)],
+                    for i, h in enumerate(hits) if not cited or (i + 1) in cited],
     }
 
 

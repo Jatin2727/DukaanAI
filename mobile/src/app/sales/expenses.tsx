@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { Alert } from '@/utils/alert';
 import { Donut } from '@/components/charts';
 import { Button, Card, Chip, ErrorBanner, Header, Input, Row, Screen, SectionTitle, T } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';

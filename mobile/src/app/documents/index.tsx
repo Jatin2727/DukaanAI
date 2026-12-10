@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, RefreshControl, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
+
+import { Alert } from '@/utils/alert';
 import { Markdown } from '@/components/Markdown';
 import { Badge, Button, Card, EmptyState, ErrorBanner, Header, IconBubble, Input, Row, Screen, SectionTitle, T } from '@/components/ui';
 import { useTheme } from '@/context/ThemeContext';

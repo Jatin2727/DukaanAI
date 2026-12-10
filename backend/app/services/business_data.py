@@ -62,7 +62,7 @@ async def sales_summary(business_id: str, period: str = "month", start: Optional
                                    "created_at": {"$gte": s, "$lt": e}})
     revenue = cogs = 0.0
     count = items_sold = 0
-    by_product: dict[str, dict] = defaultdict(lambda: {"name": "", "quantity": 0, "revenue": 0.0})
+    by_product: dict[str, dict] = defaultdict(lambda: {"name": "", "quantity": 0, "revenue": 0.0, "profit": 0.0})
     by_payment: dict[str, float] = defaultdict(float)
     async for t in cursor:
         count += 1
@@ -75,6 +75,7 @@ async def sales_summary(business_id: str, period: str = "month", start: Optional
             bp["name"] = it["name"]
             bp["quantity"] += it["quantity"]
             bp["revenue"] += it["unit_price"] * it["quantity"]
+            bp["profit"] += (it["unit_price"] - it.get("unit_cost", 0)) * it["quantity"]
     top = sorted(by_product.values(), key=lambda x: x["revenue"], reverse=True)[:5]
     return {
         "period": label,
@@ -85,7 +86,9 @@ async def sales_summary(business_id: str, period: str = "month", start: Optional
         "items_sold": items_sold,
         "average_order_value": round(revenue / count, 2) if count else 0.0,
         "gross_profit": round(revenue - cogs, 2),
-        "top_products": [{**p, "revenue": round(p["revenue"], 2)} for p in top],
+        "top_products": [{**p, "revenue": round(p["revenue"], 2), "profit": round(p["profit"], 2)} for p in top],
+        "top_products_by_profit": [{**p, "revenue": round(p["revenue"], 2), "profit": round(p["profit"], 2)}
+                                   for p in sorted(by_product.values(), key=lambda x: x["profit"], reverse=True)[:5]],
         "revenue_by_payment_method": {k: round(v, 2) for k, v in by_payment.items()},
     }
 

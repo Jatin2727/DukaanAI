@@ -5,7 +5,9 @@ Messages use a neutral format so the agent loop is provider-agnostic and testabl
   {"role": "model", "text": str, "function_calls": [{"name", "args"}], "_raw": provider content}
   {"role": "tool", "responses": [{"name", "response": dict}]}
 """
+import asyncio
 import logging
+import time
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -33,7 +35,8 @@ class LLMResult:
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str, embedding_model: str, embedding_dim: int):
+    def __init__(self, api_key: str, model: str, embedding_model: str, embedding_dim: int, thinking_level: str = "",
+                 fallback_model: str = ""):
         from google import genai
 
         self._genai = genai
@@ -41,6 +44,9 @@ class GeminiClient:
         self.model = model
         self.embedding_model = embedding_model
         self.embedding_dim = embedding_dim
+        self.thinking_level = thinking_level
+        self.fallback_model = fallback_model
+        self._primary_blocked_until = 0.0
 
     def _to_contents(self, messages: list[dict]):
         from google.genai import types
@@ -74,17 +80,43 @@ class GeminiClient:
         if json_schema:
             cfg["response_mime_type"] = "application/json"
             cfg["response_json_schema"] = json_schema
-        try:
-            resp = await self.client.aio.models.generate_content(
-                model=self.model, contents=self._to_contents(messages), config=types.GenerateContentConfig(**cfg))
-        except Exception as e:  # never leak keys/stack traces to clients
-            log.error("Gemini generate failed: %s", type(e).__name__)
-            msg = str(e)
-            if "API key" in msg or "API_KEY" in msg or "PERMISSION_DENIED" in msg:
-                raise AIUnavailable("The server's Gemini API key was rejected.")
-            if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
-                raise HTTPException(status_code=429, detail="Gemini quota exhausted. Try again shortly.")
-            raise HTTPException(status_code=502, detail="The AI provider returned an error. Please retry.")
+        contents = self._to_contents(messages)
+        model = self.fallback_model if self.fallback_model and time.time() < self._primary_blocked_until else self.model
+        for attempt in range(4):
+            run_cfg = dict(cfg)
+            if self.thinking_level and model.startswith("gemini-3"):
+                run_cfg["thinking_config"] = types.ThinkingConfig(thinking_level=self.thinking_level)
+            try:
+                resp = await self.client.aio.models.generate_content(
+                    model=model, contents=contents, config=types.GenerateContentConfig(**run_cfg))
+                break
+            except Exception as e:  # never leak keys/stack traces to clients
+                msg = str(e)
+                transient = "UNAVAILABLE" in msg or "503" in msg or "INTERNAL" in msg or "500" in msg
+                rate_limited = "RESOURCE_EXHAUSTED" in msg or "429" in msg
+                if rate_limited and self.fallback_model and model != self.fallback_model and "PerDay" in msg:
+                    log.warning("Gemini daily quota for %s used up, switching to %s", model, self.fallback_model)
+                    model = self.fallback_model
+                    self._primary_blocked_until = time.time() + 3600
+                    continue
+                if rate_limited and attempt == 0 and "PerDay" not in msg:
+                    log.warning("Gemini per-minute limit hit, retrying once")
+                    await asyncio.sleep(8)
+                    continue
+                if transient and attempt < 3:
+                    log.warning("Gemini temporarily unavailable, retrying (%d)", attempt + 1)
+                    await asyncio.sleep(1.5 * (attempt + 1))
+                    continue
+                log.error("Gemini generate failed: %s", type(e).__name__)
+                if "API key" in msg or "API_KEY" in msg or "PERMISSION_DENIED" in msg:
+                    raise AIUnavailable("The server's Gemini API key was rejected.")
+                if rate_limited:
+                    raise HTTPException(status_code=429, detail="The AI is getting too many requests right now. Please wait a minute and try again.")
+                if "NOT_FOUND" in msg or "404" in msg:
+                    raise AIUnavailable(f"Gemini model '{self.model}' is not available for this API key. Set GEMINI_MODEL.")
+                if transient:
+                    raise HTTPException(status_code=503, detail="Gemini is busy right now. Please try again in a moment.")
+                raise HTTPException(status_code=502, detail="The AI provider returned an error. Please retry.")
 
         content = resp.candidates[0].content if resp.candidates else None
         text_parts, calls = [], []
@@ -127,7 +159,8 @@ def get_llm():
         s = get_settings()
         if not s.ai_enabled:
             raise AIUnavailable()
-        _client = GeminiClient(s.gemini_api_key, s.gemini_model, s.gemini_embedding_model, s.embedding_dim)
+        _client = GeminiClient(s.gemini_api_key, s.gemini_model, s.gemini_embedding_model, s.embedding_dim, s.gemini_thinking_level,
+                               s.gemini_fallback_model)
     return _client
 
 

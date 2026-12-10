@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+
+import { Alert } from '@/utils/alert';
 import { ProgressBar } from '@/components/charts';
 import { Badge, Card, GradientCard, IconBubble, IconName, Row, Screen, SectionTitle, T } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';

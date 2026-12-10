@@ -38,8 +38,10 @@ def test_chat_unknown_tool_is_rejected(client, h, fake_llm):
     assert r.json()["steps"][0]["status"] == "error"
 
 
-def test_ai_unavailable_without_key(client, h):
+def test_ai_unavailable_without_key(client, h, monkeypatch):
+    from app.core.config import get_settings
     from app.services import llm as llmmod
+    monkeypatch.setattr(get_settings(), "gemini_api_key", "")
     llmmod.set_llm(None)
     r = client.post("/api/ai/chat", json={"message": "hi"}, headers=h)
     assert r.status_code == 503

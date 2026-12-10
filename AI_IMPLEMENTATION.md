@@ -47,5 +47,5 @@ Nine kinds (see docs/AI_WORKFLOWS.md). Product kinds inject product facts from M
 | RAG extraction, chunking, indexing, retrieval, deletion sync, isolation | Tested with a deterministic bag-of-words embedder (`tests/test_rag.py`) |
 | Structured output parsing / malformed handling | Tested with fake LLM |
 | Gemini request construction | Verified against the live API with an invalid key (request accepted by the API up to auth; error mapped to 503) |
-| **Live Gemini answers (chat, RAG, studio, agent)** | **Not yet run here: no GEMINI_API_KEY was available.** `tests/test_agent.py::test_live_gemini_chat_and_agent` runs automatically once the key is set |
+| **Live Gemini answers (chat, RAG, studio, agent)** | Verified on 2026-12-10 with a real key: `test_live_gemini_chat_and_agent` passes, and chat, insights, Studio, RAG and the agent approval flow were exercised in the app. Main model `gemini-3.5-flash`, automatic fallback to `gemini-3.5-flash-lite` when the free-tier daily quota (20 requests) runs out |
 | `RAG_MIN_SCORE=0.35` | Default chosen for Gemini embeddings; should be tuned on real documents once a key is available |

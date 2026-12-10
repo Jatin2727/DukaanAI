@@ -106,7 +106,7 @@ ToolFn = Callable[..., Awaitable[Any]]
 TOOLS: dict[str, dict] = {
     "get_sales_summary": {
         "fn": get_sales_summary, "writes": False,
-        "description": "Get revenue, order count, items sold, gross profit, top products and payment split for a period.",
+        "description": "Get revenue, order count, items sold, gross profit, top products by revenue and by profit (with per-product profit), and payment split for a period.",
         "parameters": {"type": "object", "properties": {
             "period": {"type": "string", "enum": PERIOD_ENUM, "description": "Time period. Default month."},
             "start_date": {"type": "string", "description": "Optional ISO date YYYY-MM-DD (overrides period)."},

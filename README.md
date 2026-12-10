@@ -50,7 +50,7 @@ DukaanAI connects an LLM to the shop's own data through controlled tools, so eve
 | Backend | Python 3.12, **FastAPI**, Pydantic v2 | |
 | Database | **MongoDB** (Atlas) via Motor; `mongomock` in-memory mode for local/demo | |
 | Auth | Email + password (bcrypt), JWT bearer tokens, token in Android Keystore (`expo-secure-store`) | Firebase not used: see decisions |
-| LLM | **Google Gemini** (`google-genai` SDK), default `gemini-2.5-flash` | Server-side key only |
+| LLM | **Google Gemini** (`google-genai` SDK), default `gemini-3.5-flash` | Server-side key only |
 | RAG | Gemini `gemini-embedding-001` (768-d) + **FAISS** `IndexFlatIP`, own recursive splitter | |
 | Agents | Gemini **function calling** with a custom tool loop, step logs and human approval | |
 | APK | **EAS Build** (`preview` profile → `.apk`) | |
@@ -127,7 +127,7 @@ npx expo start              # press "w" for web, or build a dev APK (Expo Go may
 | `backend/.env` | `GEMINI_API_KEY` | Enables all AI features (server-side only) |
 | | `JWT_SECRET` | Signs session tokens: use a long random value |
 | | `MONGODB_URI` | `mongodb+srv://...` for Atlas, or `mongomock://` (in-memory, dev only) |
-| | `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL` | Model choice |
+| | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`, `GEMINI_EMBEDDING_MODEL`, `GEMINI_THINKING_LEVEL` | Model choice. The fallback model is used automatically when the main model's daily free-tier quota runs out |
 | | `RATE_LIMIT_PER_MINUTE`, `AI_RATE_LIMIT_PER_MINUTE`, `AI_DAILY_REQUEST_QUOTA`, `MAX_UPLOAD_MB` | Limits |
 | `mobile/.env` / `eas.json` | `EXPO_PUBLIC_API_URL` | Default backend URL baked into the app |
 

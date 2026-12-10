@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Animated, Pressable, Share, View } from 'react-native';
+import { Animated, Pressable, Share, View } from 'react-native';
+
+import { Alert } from '@/utils/alert';
 import { Markdown } from '@/components/Markdown';
 import { Badge, Button, Card, ErrorBanner, GradientCard, Header, Input, Row, Screen, SectionTitle, T } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';

@@ -10,7 +10,6 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["RAG_MIN_SCORE"] = "0.2"  # calibrated for the bag-of-words fake embedder
 os.environ["RATE_LIMIT_PER_MINUTE"] = "10000"
 os.environ["AI_RATE_LIMIT_PER_MINUTE"] = "10000"
-os.environ.setdefault("GEMINI_API_KEY", "")
 
 import pytest
 from fastapi.testclient import TestClient

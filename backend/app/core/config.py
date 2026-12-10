@@ -1,12 +1,13 @@
 """Application settings, loaded from environment variables / .env (never hardcoded)."""
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(".env", Path(__file__).resolve().parents[2] / ".env"), env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "DukaanAI API"
     environment: str = Field(default="development", description="development | production | test")
@@ -22,7 +23,9 @@ class Settings(BaseSettings):
 
     # Gemini (server-side only)
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"  # used when the main model's daily quota runs out
+    gemini_thinking_level: str = "low"  # Gemini 3 models: minimal|low|medium|high; empty = model default
     gemini_embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
 

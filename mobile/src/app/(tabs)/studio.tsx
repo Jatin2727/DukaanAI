@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import React, { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Share, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, View } from 'react-native';
+
+import { Alert } from '@/utils/alert';
 import { Markdown } from '@/components/Markdown';
 import { Badge, Button, Card, Chip, ErrorBanner, IconBubble, IconName, Input, Row, Screen, SectionTitle, T } from '@/components/ui';
 import { useTheme } from '@/context/ThemeContext';

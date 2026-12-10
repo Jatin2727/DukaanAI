@@ -1,8 +1,8 @@
 import json
-import os
 
 import pytest
 
+from app.core.config import get_settings
 from app.services.llm import LLMResult
 
 
@@ -96,7 +96,7 @@ def test_all_tools_execute(client, h):
     assert results["get_expenses"]["total_expenses"] > 0
 
 
-@pytest.mark.skipif(not os.environ.get("GEMINI_API_KEY"), reason="Live Gemini test needs GEMINI_API_KEY")
+@pytest.mark.skipif(not get_settings().ai_enabled, reason="Live Gemini test needs GEMINI_API_KEY (env or backend/.env)")
 def test_live_gemini_chat_and_agent(client, h):
     from app.services import llm as llmmod
     llmmod.set_llm(None)  # use the real Gemini client

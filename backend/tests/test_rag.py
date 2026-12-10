@@ -77,6 +77,13 @@ def test_upload_query_delete(client, h, fake_llm):
     nq = client.post("/api/rag/query", json={"question": "zebra giraffe quantum"}, headers=h).json()
     assert nq["grounded"] is False and nq["sources"] == []
 
+    # retrieved excerpts that don't answer the question -> model says so -> not grounded, no sources
+    from app.services.llm import LLMResult
+    fake_llm.script.insert(0, lambda messages, tools: LLMResult(text="NOT_IN_DOCUMENTS"))
+    oq = client.post("/api/rag/query", json={"question": "What was the purchase price of the delivery van?"}, headers=h).json()
+    fake_llm.script.pop(0)
+    assert oq["grounded"] is False and oq["sources"] == [] and "NOT_IN_DOCUMENTS" not in oq["answer"]
+
     assert client.delete(f"/api/rag/documents/{doc_id}", headers=h).status_code == 200
     after = client.post("/api/rag/query", json={"question": "Fortune Sunflower Oil purchase price"}, headers=h).json()
     assert after["sources"] == []

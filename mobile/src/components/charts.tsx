@@ -150,7 +150,7 @@ export function Donut({
   const total = data.reduce((s, d) => s + d.value, 0) || 1;
   const r = size / 2 - 12;
   const circ = 2 * Math.PI * r;
-  let offset = 0;
+  const offsets = data.reduce<number[]>((acc, d, i) => [...acc, (acc[i - 1] ?? 0) + (i ? (data[i - 1].value / total) * circ : 0)], []);
   const [sel, setSel] = useState<number | null>(null);
   const shown = sel !== null ? data[sel] : null;
   return (
@@ -171,11 +171,10 @@ export function Donut({
                   strokeWidth={sel === i ? 22 : 18}
                   fill="none"
                   strokeDasharray={`${Math.max(len - 3, 0.1)} ${circ}`}
-                  strokeDashoffset={-offset}
+                  strokeDashoffset={-offsets[i]}
                   strokeLinecap="butt"
                 />
               );
-              offset += len;
               return el;
             })}
           </G>

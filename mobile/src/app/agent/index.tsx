@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Animated, Pressable, Share, View } from 'react-native';
 import { Markdown } from '@/components/Markdown';
 import { Badge, Button, Card, ErrorBanner, GradientCard, Header, Input, Row, Screen, SectionTitle, T } from '@/components/ui';
@@ -166,7 +166,7 @@ export default function Agent() {
 function RunningCard() {
   const { c } = useTheme();
   const [phase, setPhase] = useState(0);
-  const spin = useRef(new Animated.Value(0)).current;
+  const [spin] = useState(() => new Animated.Value(0));
   useEffect(() => {
     const t = setInterval(() => setPhase((p) => Math.min(p + 1, PHASES.length - 1)), 2200);
     const a = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 1200, useNativeDriver: true }));

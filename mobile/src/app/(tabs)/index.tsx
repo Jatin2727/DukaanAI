@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, View } from 'react-native';
 import { AreaChart, BarChart, Donut } from '@/components/charts';
 import {
   Badge,
@@ -199,7 +199,7 @@ export default function Home() {
             <Row style={{ gap: 12 }}>
               <IconBubble name="sparkles" />
               <T v="small" color={c.muted} style={{ flex: 1 }}>
-                Let Gemini analyse your sales, expenses and stock to find what's working and what needs attention.
+                Let Gemini analyse your sales, expenses and stock to find what’s working and what needs attention.
               </T>
             </Row>
             {insightErr ? <ErrorBanner message={insightErr} /> : null}

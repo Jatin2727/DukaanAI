@@ -284,7 +284,7 @@ function Bubble({ m }: { m: ChatMessage }) {
 
 function Typing() {
   const { c } = useTheme();
-  const dots = [useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current];
+  const [dots] = useState(() => [new Animated.Value(0.3), new Animated.Value(0.3), new Animated.Value(0.3)]);
   useEffect(() => {
     const anims = dots.map((d, i) =>
       Animated.loop(
@@ -298,7 +298,7 @@ function Typing() {
     );
     anims.forEach((a) => a.start());
     return () => anims.forEach((a) => a.stop());
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dots]);
   return (
     <Row style={{ gap: 10, marginBottom: 12 }}>
       <View style={{ flexDirection: 'row', gap: 5, backgroundColor: c.surface, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, borderWidth: 1, borderColor: c.border }}>

@@ -36,7 +36,7 @@ export default function ServerSettings() {
       <Header title="Server connection" subtitle="Where the DukaanAI backend runs" onBack={() => router.back()} />
       <Card style={{ marginVertical: 12, gap: 6 }}>
         <T v="small" color={c.muted}>
-          The app talks only to your DukaanAI backend. Gemini keys stay on the server. Use your deployed HTTPS URL, or for local testing your computer's LAN address (e.g. http://192.168.1.20:8000).
+          The app talks only to your DukaanAI backend. Gemini keys stay on the server. Use your deployed HTTPS URL, or for local testing your computer’s LAN address (e.g. http://192.168.1.20:8000).
         </T>
         <T v="tiny" color={c.faint}>
           Built-in default: {DEFAULT_API_URL}

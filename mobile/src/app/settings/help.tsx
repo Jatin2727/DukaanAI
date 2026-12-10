@@ -31,7 +31,7 @@ export default function Help() {
           </Card>
         ))}
         <T v="small" color={c.muted} style={{ textAlign: 'center', marginTop: 8 }}>
-          Found a bug? Open an issue on the project's GitHub repository.
+          Found a bug? Open an issue on the project’s GitHub repository.
         </T>
       </View>
     </Screen>

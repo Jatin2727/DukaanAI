@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, Share, View } from 'react-native';
 import { Markdown } from '@/components/Markdown';
 import { Badge, Button, Card, Chip, ErrorBanner, IconBubble, IconName, Input, Row, Screen, SectionTitle, T } from '@/components/ui';
@@ -44,11 +44,12 @@ export default function Studio() {
   const saved = useApi<{ items: Saved[] }>('/api/ai/content');
   const product = products.data?.items.find((p) => p.id === productId);
 
-  useEffect(() => {
+  const pickTool = (t: Tool) => {
+    setTool(t);
     setOut(null);
     setOffers(null);
     setError(null);
-  }, [tool]);
+  };
 
   const asText = () =>
     out ??
@@ -105,7 +106,7 @@ export default function Studio() {
           return (
             <Pressable
               key={t.kind}
-              onPress={() => setTool(t)}
+              onPress={() => pickTool(t)}
               style={{ width: '48.4%', backgroundColor: active ? c.primaryBg : c.surface, borderRadius: 16, padding: 12, borderWidth: 1.5, borderColor: active ? c.primary : c.border, gap: 8 }}
             >
               <Row style={{ justifyContent: 'space-between' }}>

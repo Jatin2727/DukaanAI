@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProgressBar } from '@/components/charts';
@@ -26,13 +26,14 @@ export default function Inventory() {
   const params = useLocalSearchParams<{ status?: string }>();
   const { business } = useAuth();
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState<string>('all');
+  const [status, setStatus] = useState<string>(params.status ?? 'all');
+  const [seenParam, setSeenParam] = useState(params.status);
+  if (params.status !== seenParam) {
+    setSeenParam(params.status);
+    if (params.status) setStatus(params.status);
+  }
   const [cat, setCat] = useState<string | null>(null);
   const { data, error, loading, refreshing, refresh, reload } = useApi<Resp>('/api/products');
-
-  useEffect(() => {
-    if (params.status) setStatus(params.status);
-  }, [params.status]);
 
   const items = useMemo(() => {
     const ql = q.toLowerCase().trim();

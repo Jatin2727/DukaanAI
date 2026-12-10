@@ -346,7 +346,7 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
 
 export function Skeleton({ h = 20, w = '100%', style }: { h?: number; w?: number | `${number}%`; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
-  const op = React.useRef(new Animated.Value(0.4)).current;
+  const [op] = React.useState(() => new Animated.Value(0.4));
   React.useEffect(() => {
     const a = Animated.loop(
       Animated.sequence([

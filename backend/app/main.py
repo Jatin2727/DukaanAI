@@ -25,8 +25,28 @@ log = logging.getLogger("dukaanai")
 async def lifespan(app: FastAPI):
     s = get_settings()
     if s.environment == "production" and s.jwt_secret == "change-me-in-env":
+        log.error("STARTUP FAILED: JWT_SECRET is not set. Add a long random JWT_SECRET environment variable.")
         raise RuntimeError("JWT_SECRET must be set in production")
-    await ensure_indexes()
+    if s.environment == "production" and s.mongodb_uri.startswith("mongomock"):
+        log.error("STARTUP FAILED: MONGODB_URI is not set. Add your MongoDB Atlas connection string.")
+        raise RuntimeError("MONGODB_URI must be set in production")
+    if not s.ai_enabled:
+        log.warning("GEMINI_API_KEY is not set: AI features will return 503 until it is added.")
+    try:
+        await ensure_indexes()
+    except Exception as e:
+        msg = str(e)
+        if "auth" in msg.lower():
+            hint = "the username or password in MONGODB_URI is wrong (did you change the Atlas password?)"
+        elif "SSL" in msg or "ServerSelectionTimeout" in type(e).__name__ or "timed out" in msg:
+            hint = ("this server's IP is not allowed in Atlas -> Security -> Network Access "
+                    "(add 0.0.0.0/0 for cloud hosts), or the cluster hostname in MONGODB_URI is wrong")
+        elif type(e).__name__ in ("ConfigurationError", "InvalidURI"):
+            hint = "MONGODB_URI is malformed or its cluster hostname does not exist (copy it again from Atlas -> Connect)"
+        else:
+            hint = "check MONGODB_URI"
+        log.error("STARTUP FAILED: cannot connect to MongoDB (%s): %s", type(e).__name__, hint)
+        raise
     log.info("DukaanAI API ready (env=%s, ai_enabled=%s, db=%s)", s.environment, s.ai_enabled,
              "mongomock" if s.mongodb_uri.startswith("mongomock") else "mongodb")
     yield

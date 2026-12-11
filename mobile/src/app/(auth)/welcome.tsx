@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, ErrorBanner, IconName, T } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
-import { errMsg } from '@/services/api';
+import { errMsg, wakeServer } from '@/services/api';
 
 const FEATURES: { icon: IconName; title: string; body: string }[] = [
   { icon: 'chatbubbles', title: 'Ask your business anything', body: 'Gemini answers from your real sales & stock data.' },
@@ -20,6 +20,11 @@ export default function Welcome() {
   const { startDemo } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // A free cloud server sleeps when idle; start waking it while the user reads this screen.
+  useEffect(() => {
+    wakeServer();
+  }, []);
 
   const demo = async (type: 'grocery' | 'medical') => {
     setBusy(type);
@@ -37,14 +42,19 @@ export default function Welcome() {
     <LinearGradient colors={['#0A0F1F', '#1E1B4B', '#3B0764']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 40 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 }}>
+          {/* Long-press the logo to reach Server settings (for testing against a local backend). */}
+          <Pressable
+            onLongPress={() => router.push('/settings/server')}
+            delayLongPress={800}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, alignSelf: 'flex-start' }}
+          >
             <LinearGradient colors={['#6366F1', '#8B5CF6']} style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="storefront" size={24} color="#fff" />
             </LinearGradient>
             <T v="h2" color="#fff">
               Dukaan<T v="h2" color="#A78BFA">AI</T>
             </T>
-          </View>
+          </Pressable>
 
           <T v="h1" color="#fff" style={{ fontSize: 36, lineHeight: 42, marginTop: 36 }}>
             Your Intelligent{'\n'}Business Co-Pilot
@@ -113,11 +123,6 @@ export default function Welcome() {
               </Pressable>
             ))}
           </View>
-          <Pressable onPress={() => router.push('/settings/server')} style={{ alignSelf: 'center', marginTop: 22 }} hitSlop={10}>
-            <T v="small" color="#8F96C2">
-              <Ionicons name="server-outline" size={12} /> Server settings
-            </T>
-          </Pressable>
         </ScrollView>
       </SafeAreaView>
     </LinearGradient>

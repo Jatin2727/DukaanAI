@@ -32,8 +32,19 @@ export class ApiError extends Error {
 
 export async function initApi() {
   token = await secure.get(TOKEN_KEY);
+  // A saved server override only applies to the build it was made in: when a new build ships with a
+  // different built-in server (e.g. local Wi-Fi testing -> the cloud backend), the old override is dropped.
   const saved = await AsyncStorage.getItem(SERVER_KEY);
-  if (saved) baseUrl = saved;
+  if (saved) {
+    let entry: { url?: string; base?: string } | null = null;
+    try {
+      entry = JSON.parse(saved);
+    } catch {
+      entry = null; // legacy plain-string value from an older build
+    }
+    if (entry?.url && entry.base === DEFAULT_API_URL) baseUrl = entry.url;
+    else await AsyncStorage.removeItem(SERVER_KEY);
+  }
   return token;
 }
 
@@ -49,7 +60,7 @@ export function getBaseUrl() {
 
 export async function setBaseUrl(url: string | null) {
   baseUrl = (url || DEFAULT_API_URL).trim().replace(/\/+$/, '');
-  if (url) await AsyncStorage.setItem(SERVER_KEY, baseUrl);
+  if (url) await AsyncStorage.setItem(SERVER_KEY, JSON.stringify({ url: baseUrl, base: DEFAULT_API_URL }));
   else await AsyncStorage.removeItem(SERVER_KEY);
 }
 
@@ -61,7 +72,7 @@ type Opts = { method?: string; body?: unknown; form?: FormData; timeoutMs?: numb
 
 export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 30000);
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 75000);
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
   if (token && opts.auth !== false) headers.Authorization = `Bearer ${token}`;
@@ -99,4 +110,9 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
 
 export function errMsg(e: unknown) {
   return e instanceof Error ? e.message : 'Something went wrong';
+}
+
+/** Fire-and-forget health request so a sleeping cloud server starts waking up early. */
+export function wakeServer() {
+  fetch(`${getBaseUrl()}/api/health`).catch(() => undefined);
 }

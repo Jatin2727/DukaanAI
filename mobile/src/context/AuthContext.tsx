@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     login: async (email, password) => apply(await api<Session>('/api/auth/login', { body: { email, password }, auth: false })),
     register: async (b) => apply(await api<Session>('/api/auth/register', { body: b, auth: false })),
     startDemo: async (type) =>
-      apply(await api<Session>('/api/auth/demo', { body: { business_type: type }, auth: false, timeoutMs: 60000 })),
+      apply(await api<Session>('/api/auth/demo', { body: { business_type: type }, auth: false, timeoutMs: 120000 })),
     logout,
     refresh: async () => {
       const me = await api<{ user: User; business: Business }>('/api/auth/me');

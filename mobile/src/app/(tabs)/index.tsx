@@ -45,7 +45,7 @@ export default function Home() {
     setInsightBusy(true);
     setInsightErr(null);
     try {
-      const r = await api<{ structured: Insights }>('/api/ai/generate', { body: { kind: 'sales_insights' }, timeoutMs: 60000 });
+      const r = await api<{ structured: Insights }>('/api/ai/generate', { body: { kind: 'sales_insights' }, timeoutMs: 90000 });
       setInsights(r.structured);
     } catch (e) {
       setInsightErr(errMsg(e));

@@ -1,0 +1,7 @@
+# Only backend/requirements.txt and backend/app are needed in the image
+*
+!backend/requirements.txt
+!backend/app
+**/__pycache__
+**/.env
+**/.env.*
